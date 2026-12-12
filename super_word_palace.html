@@ -1,0 +1,1722 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>قصر الكلمات الخارق | Super Word Palace</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cairo & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        arabic: ['Cairo', 'sans-serif'],
+                        english: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        palace: {
+                            950: '#070612',
+                            900: '#0f0d24',
+                            800: '#19163b',
+                            700: '#262159',
+                            gold: '#f59e0b',
+                            goldLight: '#fbbf24',
+                            cyan: '#06b6d4',
+                            purple: '#8b5cf6'
+                        }
+                    },
+                    animation: {
+                        'float': 'float 3s ease-in-out infinite',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'pop': 'pop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-8px)' },
+                        },
+                        pop: {
+                            '0%': { transform: 'scale(0.85)', opacity: '0' },
+                            '100%': { transform: 'scale(1)', opacity: '1' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #070612;
+            color: #f8fafc;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(139, 92, 246, 0.14) 0%, transparent 45%),
+                radial-gradient(circle at 85% 85%, rgba(245, 158, 11, 0.10) 0%, transparent 45%);
+        }
+        .font-en {
+            font-family: 'Inter', sans-serif;
+            direction: ltr;
+        }
+        .glass-card {
+            background: rgba(25, 22, 59, 0.72);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+        }
+        .gold-glow {
+            box-shadow: 0 0 25px rgba(245, 158, 11, 0.25);
+        }
+        .btn-press {
+            transition: transform 0.12s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+        }
+        .btn-press:active {
+            transform: scale(0.96);
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f0d24;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #3b338a;
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-amber-500 selection:text-slate-950">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-40 glass-card border-b border-white/10 px-4 py-3">
+        <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand Logo -->
+            <button onclick="app.goHome()" class="flex items-center gap-3 text-right group focus:outline-none">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-purple-600 flex items-center justify-center text-2xl shadow-lg group-hover:scale-105 transition">
+                    🏰
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-extrabold bg-gradient-to-l from-amber-300 via-yellow-200 to-purple-300 bg-clip-text text-transparent">
+                        قصر الكلمات الخارق
+                    </h1>
+                    <p class="text-[11px] text-slate-400 font-en tracking-wider">SUPER WORD PALACE</p>
+                </div>
+            </button>
+
+            <!-- Stats & Quick Actions -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div class="hidden sm:flex items-center gap-2 bg-palace-950/70 px-3 py-1.5 rounded-xl border border-amber-500/20">
+                    <span class="text-amber-400 text-sm">🔥</span>
+                    <span class="text-xs text-slate-300">السلسلة:</span>
+                    <span id="header-streak" class="font-bold text-amber-300 text-sm">0</span>
+                </div>
+
+                <button onclick="app.openCustomGeneratorModal()" class="btn-press flex items-center gap-1.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl shadow-md border border-purple-400/30">
+                    <span>✨</span>
+                    <span>اصنع بطاقتك بالذكاء الاصطناعي</span>
+                </button>
+
+                <button onclick="app.openSavedBank()" class="btn-press flex items-center gap-1.5 bg-palace-800 hover:bg-palace-700 text-amber-300 text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl border border-amber-500/30">
+                    <span>🧠</span>
+                    <span class="hidden md:inline">بنك الذاكرة</span>
+                    <span id="saved-count-badge" class="bg-amber-500 text-slate-950 text-xs font-black px-1.5 py-0.5 rounded-full">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Dynamic Workspace -->
+    <main id="main-container" class="flex-grow max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
+        <!-- Views are injected dynamically by JS -->
+    </main>
+
+    <!-- Custom Toast / Message Box (Replaces alert) -->
+    <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-[92%] max-w-md pointer-events-none"></div>
+
+    <!-- Modal: AI Custom Word & Topic Generator -->
+    <div id="ai-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="glass-card w-full max-w-lg rounded-3xl p-6 border border-purple-500/30 animate-pop">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">🪄</span>
+                    <h3 class="text-xl font-extrabold text-white">مختبر الذاكرة بالذكاء الاصطناعي</h3>
+                </div>
+                <button onclick="app.closeCustomGeneratorModal()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-slate-300">✕</button>
+            </div>
+
+            <p class="text-sm text-slate-300 mb-4 leading-relaxed">
+                أدخل <strong class="text-amber-300">أي كلمة إنجليزية</strong> يصعب عليك حفظها، أو اكتب <strong class="text-cyan-300">أي مجال/موضوع</strong> (مثل: الطب، السفر، التفاوض، المطبخ، الفضاء) ليقوم الذكاء الاصطناعي بابتكار روابط صوتية خرافية ومشاهد ذهنية لا تُنسى فوراً!
+            </p>
+
+            <!-- Mode Tabs inside Modal -->
+            <div class="grid grid-cols-2 gap-2 bg-palace-950 p-1.5 rounded-2xl mb-4">
+                <button id="tab-single-word" onclick="app.switchAiModalTab('word')" class="py-2 rounded-xl text-sm font-bold bg-purple-600 text-white transition">تحويل كلمة محددة</button>
+                <button id="tab-topic-pack" onclick="app.switchAiModalTab('topic')" class="py-2 rounded-xl text-sm font-bold text-slate-400 hover:text-white transition">توليد جولة في أي مجال</button>
+            </div>
+
+            <div id="ai-input-word-box">
+                <label class="block text-xs text-slate-400 mb-1.5">اكتب الكلمة الإنجليزية (مثال: Serendipity أو Procrastinate):</label>
+                <input id="custom-word-input" type="text" placeholder="e.g., Ubiquitous" class="w-full font-en bg-palace-950 border border-white/15 focus:border-amber-400 rounded-xl px-4 py-3 text-white outline-none text-lg mb-4" />
+                <button id="btn-generate-single" onclick="app.generateSingleCustomWord()" class="btn-press w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-extrabold text-base shadow-lg">
+                    ابتكر رابط الذاكرة الخارق الآن ⚡
+                </button>
+            </div>
+
+            <div id="ai-input-topic-box" class="hidden">
+                <label class="block text-xs text-slate-400 mb-1.5">اكتب أي مجال أو مستوى تريده (بالعربية أو الإنجليزية):</label>
+                <input id="custom-topic-input" type="text" placeholder="مثال: مصطلحات التجارة، كلمات السفر، أفعال الطبخ..." class="w-full bg-palace-950 border border-white/15 focus:border-cyan-400 rounded-xl px-4 py-3 text-white outline-none text-base mb-4" />
+                <button id="btn-generate-topic" onclick="app.generateCustomTopicRound()" class="btn-press w-full py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-purple-600 hover:from-cyan-400 hover:to-purple-500 text-white font-extrabold text-base shadow-lg">
+                    ولّد 5 كلمات وابدأ اللعب بها 🚀
+                </button>
+            </div>
+
+            <!-- Generated Preview Result -->
+            <div id="ai-single-result" class="mt-4 hidden"></div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="text-center py-4 px-4 text-xs text-slate-500 border-t border-white/5">
+        قصر الكلمات الخارق • تعلم الإنجليزية بتقنية قصر الذاكرة والربط الصوتي الغريب • مدعوم بالذكاء الاصطناعي اللانهائي
+    </footer>
+
+    <script>
+        /**
+         * ============================================================================
+         * 1. SOUND ENGINE (Web Audio API & SpeechSynthesis)
+         * ============================================================================
+         */
+        const SoundEngine = {
+            ctx: null,
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) this.ctx = new AudioCtx();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            },
+            playTone(freq, type = 'sine', duration = 0.25, delay = 0, vol = 0.15) {
+                try {
+                    this.init();
+                    if (!this.ctx) return;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+                    gain.gain.setValueAtTime(vol, this.ctx.currentTime + delay);
+                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(this.ctx.currentTime + delay);
+                    osc.stop(this.ctx.currentTime + delay + duration);
+                } catch (e) {}
+            },
+            playSuccess() {
+                this.playTone(523.25, 'triangle', 0.18, 0, 0.18);     // C5
+                this.playTone(659.25, 'triangle', 0.18, 0.1, 0.18);   // E5
+                this.playTone(783.99, 'triangle', 0.35, 0.2, 0.2);    // G5
+            },
+            playError() {
+                this.playTone(220, 'sawtooth', 0.2, 0, 0.12);
+                this.playTone(175, 'sawtooth', 0.3, 0.15, 0.12);
+            },
+            playTick() {
+                this.playTone(880, 'sine', 0.06, 0, 0.05);
+            },
+            playVictory() {
+                const notes = [523.25, 659.25, 783.99, 1046.50];
+                notes.forEach((n, i) => this.playTone(n, 'triangle', 0.3, i * 0.12, 0.2));
+            },
+            speak(text, slow = false) {
+                if (!('speechSynthesis' in window)) {
+                    app.showToast('متصفحك لا يدعم النطق الصوتي التلقائي.', 'warning');
+                    return;
+                }
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'en-US';
+                utterance.rate = slow ? 0.65 : 0.95;
+                utterance.pitch = 1.0;
+
+                const voices = window.speechSynthesis.getVoices();
+                const preferred = voices.find(v => v.lang === 'en-US' && (v.name.includes('Google') || v.name.includes('Natural') || v.name.includes('Samantha')))
+                               || voices.find(v => v.lang.startsWith('en'));
+                if (preferred) utterance.voice = preferred;
+
+                window.speechSynthesis.speak(utterance);
+            }
+        };
+
+        /**
+         * ============================================================================
+         * 2. BUILT-IN RICH MNEMONIC VOCABULARY LIBRARY (Multi-Category)
+         * ============================================================================
+         */
+        const BUILTIN_VOCABULARY = [
+            // --- مستوى مبتدئ وأساسيات ذكية (Beginner) ---
+            {
+                id: 'b1', category: 'beginner', level: 'مبتدئ',
+                word: 'Fragile', phonetic: 'فْراجايل', meaning: 'هش / قابل للكسر',
+                keyword: 'فراشة جيل (شعر)',
+                scene: 'تخيل فراشة عملاقة مصنوعة من زجاج رقيق، تضع على جناحيها "جيل شعر" فتنكسر فوراً إلى ألف قطعة زجاجية متلألئة!',
+                example: 'Be careful with that box, the glass inside is very fragile.',
+                icon: '🦋'
+            },
+            {
+                id: 'b2', category: 'beginner', level: 'مبتدئ',
+                word: 'Abandon', phonetic: 'أَباندون', meaning: 'يهجر / يتخلى عن',
+                keyword: 'أبا ندون (أبي بدون)',
+                scene: 'تخيل "أبا" (أبوك) يركب سفينة ويهجر الجزيرة ويتركك "بدون" خريطة أو طعام وهو يلوّح لك مودعاً!',
+                example: 'They had to abandon the car in the heavy snow.',
+                icon: '🏝️'
+            },
+            {
+                id: 'b3', category: 'beginner', level: 'مبتدئ',
+                word: 'Giggle', phonetic: 'غِيغِل', meaning: 'يضحك بخفة / يقهقه',
+                keyword: 'جوجل (Google)',
+                scene: 'تخيل أنك تكتب سؤالاً في محرك بحث "جوجل"، فتخرج شاشة الكمبيوتر لسانها وتبدأ بالضحك والقهقهة بصوت طفولي مضحك!',
+                example: 'The children began to giggle at the clown’s silly hat.',
+                icon: '🤭'
+            },
+            {
+                id: 'b4', category: 'beginner', level: 'مبتدئ',
+                word: 'Stare', phonetic: 'سْتير', meaning: 'يحدق / يطيل النظر',
+                keyword: 'ستارة',
+                scene: 'تخيل "ستارة" غرفة نومك وقد نبتت لها عينان عملاقتان تفتحان على وسعهما وتحدقان فيك دون أن ترمشا أبداً!',
+                example: 'It is impolite to stare at strangers on the train.',
+                icon: '👀'
+            },
+            {
+                id: 'b5', category: 'beginner', level: 'مبتدئ',
+                word: 'Exhausted', phonetic: 'إغزوستِد', meaning: 'منهك / متعب للغاية',
+                keyword: 'إكزوز (عادم السيارة)',
+                scene: 'تخيل عداءً رياضياً يركض خلف سيارة وينفخ دخان "الإكزوز" في وجهه حتى يسقط على الأرض منهكاً تماماً!',
+                example: 'After walking ten miles, she felt completely exhausted.',
+                icon: '😫'
+            },
+
+            // --- مستوى متوسط (Intermediate) ---
+            {
+                id: 'm1', category: 'intermediate', level: 'متوسط',
+                word: 'Procrastinate', phonetic: 'بروكراستينيت', meaning: 'يُسوّف / يؤجل الأعمال',
+                keyword: 'بروكلي وكراسي نامت',
+                scene: 'تخيل أن لديك واجباً مهماً، لكنك جلست تأكل "بروكلي" فوق "كراسي نامت" وغطت في سبات عميق وأجّلت كل أعمالك للعام القادم!',
+                example: 'Stop procrastinating and start studying for your exam today.',
+                icon: '🦥'
+            },
+            {
+                id: 'm2', category: 'intermediate', level: 'متوسط',
+                word: 'Dilemma', phonetic: 'ديليما', meaning: 'معضلة / حيرة صعبة',
+                keyword: 'دي ليمونة!',
+                scene: 'تخيل قاضياً في محكمة كبرى يمسك "ليمونة" حامضة ويصرخ في حيرة شديدة: هل أعصرها على السمك أم أضعها في الشاي؟ إنها معضلة مصيرية!',
+                example: 'She faced the dilemma of choosing between two great job offers.',
+                icon: '🤔'
+            },
+            {
+                id: 'm3', category: 'intermediate', level: 'متوسط',
+                word: 'Frugal', phonetic: 'فروغَل', meaning: 'مقتصد / مدبّر للمال',
+                keyword: 'فراولة وجالون',
+                scene: 'تخيل رجلاً مقتصداً جداً يشتري حبة "فراولة" واحدة فقط ويقسمها بالمنشار لتكفيه شهراً كاملاً مع "جالون" ماء مجاني!',
+                example: 'Living a frugal lifestyle helped them save enough to buy a house.',
+                icon: '🪙'
+            },
+            {
+                id: 'm4', category: 'intermediate', level: 'متوسط',
+                word: 'Ambiguous', phonetic: 'أمبيغْيُوس', meaning: 'غامض / يحتمل أكثر من معنى',
+                keyword: 'أمي بغيوم',
+                scene: 'تخيل أنك تسأل "أمي" عن سر الكنز، فتختفي داخل سحابة "غيوم" كثيفة وتجيبك بألغاز غامضة لا يفهمها أحد!',
+                example: 'His reply was so ambiguous that nobody knew if he agreed.',
+                icon: '🌫️'
+            },
+            {
+                id: 'm5', category: 'intermediate', level: 'متوسط',
+                word: 'Reluctant', phonetic: 'ريلاكتَنت', meaning: 'متردد / غير راغب',
+                keyword: 'ريلاكس طنط',
+                scene: 'تخيل "طنط" تجلس في وضع "ريلاكس" على الأريكة وترفض بشدة وتردد أن تقوم لغسل الصحون رغم محاولات الجميع!',
+                example: 'He was reluctant to admit that he had made a mistake.',
+                icon: '😒'
+            },
+
+            // --- مستوى متقدم وبليغ (Advanced) ---
+            {
+                id: 'a1', category: 'advanced', level: 'متقدم',
+                word: 'Ubiquitous', phonetic: 'يوبيكويتَس', meaning: 'موجود في كل مكان / واسع الانتشار',
+                keyword: 'يوبي كويتي!',
+                scene: 'تخيل رجلاً يرتدي الغترة والعقال ويصرخ "يوبي!" وتراه في كل مكان: في الثلاجة، فوق السحاب، وداخل فنجان قهوتك!',
+                example: 'Smartphones have become ubiquitous in modern society.',
+                icon: '🌐'
+            },
+            {
+                id: 'a2', category: 'advanced', level: 'متقدم',
+                word: 'Ephemeral', phonetic: 'إيفيميرال', meaning: 'عابر / قصير الأمد / زائل',
+                keyword: 'إي في مرآة!',
+                scene: 'تخيل بخاراً يظهر لثانية واحدة على "مرآة" الحمام يرسم قلباً ثم يختفي ويتلاشى فوراً كأنه لم يكن!',
+                example: 'Fame on social media is often ephemeral.',
+                icon: '🫧'
+            },
+            {
+                id: 'a3', category: 'advanced', level: 'متقدم',
+                word: 'Serendipity', phonetic: 'سيرينديبيتي', meaning: 'صدفة سعيدة / حظ جميل غير متوقع',
+                keyword: 'سرير دبي تي (شاي)',
+                scene: 'تخيل أنك تستلقي على "سرير" في فندق في "دبي"، وفجأة يسقط من السقف كوب "شاي" ذهبي بداخله تذكرة سفر مجانية حول العالم!',
+                example: 'Finding that rare book in a tiny village shop was pure serendipity.',
+                icon: '🍀'
+            },
+            {
+                id: 'a4', category: 'advanced', level: 'متقدم',
+                word: 'Cacophony', phonetic: 'كاكوفوني', meaning: 'ضجيج نشاز / أصوات مزعجة متداخلة',
+                keyword: 'كاكاو وفون (هاتف)',
+                scene: 'تخيل 100 "فون" (هاتف) يرنون بأصوات مزعجة ومختلفة في نفس اللحظة بينما ينسكب "الكاكاو" الساخن على الطبول!',
+                example: 'A cacophony of car horns filled the busy city street.',
+                icon: '📢'
+            },
+            {
+                id: 'a5', category: 'advanced', level: 'متقدم',
+                word: 'Meticulous', phonetic: 'ميتيكيولَس', meaning: 'شديد الدقة والاهتمام بالتفاصيل',
+                keyword: 'متر وكيلو عدس',
+                scene: 'تخيل عالماً يقيس حبات "كيلو عدس" بالمسطرة و"المتر" حبةً حبة ليتأكد أن جميع الحبات بنفس الحجم بالمليمتر!',
+                example: 'The watchmaker was meticulous in assembling every tiny gear.',
+                icon: '🔬'
+            },
+
+            // --- السفر والمغامرات (Travel) ---
+            {
+                id: 't1', category: 'travel', level: 'سفر',
+                word: 'Itinerary', phonetic: 'آيتينيراري', meaning: 'خط سير الرحلة / جدول السفر',
+                keyword: 'آي تين وناري!',
+                scene: 'تخيل ورقة جدول رحلتك مكتوباً عليها: الساعة 8 سنأكل "تين"، والساعة 10 سنشعل "ناراً" للتخييم فوق الجبل!',
+                example: 'We planned a detailed itinerary for our ten-day trip to Japan.',
+                icon: '🗺️'
+            },
+            {
+                id: 't2', category: 'travel', level: 'سفر',
+                word: 'Turbulence', phonetic: 'تيربيولَنس', meaning: 'مطبات هوائية / اضطراب',
+                keyword: 'تربو يرقص!',
+                scene: 'تخيل محرك "تربو" الطائرة وهو يرقص السامبا في السماء، فتهتز الطائرة وتقفز حقائب الركاب في الهواء!',
+                example: 'Please fasten your seatbelt during unexpected turbulence.',
+                icon: '✈️'
+            },
+            {
+                id: 't3', category: 'travel', level: 'سفر',
+                word: 'Souvenir', phonetic: 'سوفينير', meaning: 'هدية تذكارية من السفر',
+                keyword: 'سوف أنير!',
+                scene: 'تخيل أنك اشتريت من السفر تمثالاً صغيراً لبرج إيفل، وعندما تضعه في غرفتك يقول لك: "سوف أنير" غرفتك لتتذكر رحلتك دائماً!',
+                example: 'I bought a miniature pyramid as a souvenir from Cairo.',
+                icon: '🗿'
+            },
+            {
+                id: 't4', category: 'travel', level: 'سفر',
+                word: 'Jet lag', phonetic: 'جيت لاغ', meaning: 'إرهاق فرق التوقيت بعد السفر',
+                keyword: 'جيت لاقي (نوم)',
+                scene: 'تخيل أنك نزلت من طائرة "جيت" نفاثة، وبدلاً من الذهاب للسياحة قلت: "جيت لاقي" أقرب وسادة لأنام في منتصف الشارع!',
+                example: 'It took me three days to recover from jet lag after flying to Tokyo.',
+                icon: '😴'
+            },
+            {
+                id: 't5', category: 'travel', level: 'سفر',
+                word: 'Excursion', phonetic: 'إكسكيرجَن', meaning: 'نزهة / رحلة استكشافية قصيرة',
+                keyword: 'إكس كرسي جن!',
+                scene: 'تخيل رحلة سياحية قصيرة يركب فيها السياح على "كرسي" طائر يقوده "جني" لطيف يريهم معالم المدينة من الأعلى!',
+                example: 'Our cruise ship stopped for a brief excursion to the island.',
+                icon: '🧭'
+            },
+
+            // --- المشاعر والعلاقات (Emotions) ---
+            {
+                id: 'e1', category: 'emotions', level: 'مشاعر',
+                word: 'Nostalgia', phonetic: 'نوستالجيا', meaning: 'الحنين إلى الماضي',
+                keyword: 'نص ثلجة!',
+                scene: 'تخيل أنك تأكل "نص ثلجة" (آيس كريم) بطعم الطفولة، وفجأة يعود بك الزمن وتبكي من الحنين لأيام مدرستك القديمة!',
+                example: 'Looking at old family photos filled her with warm nostalgia.',
+                icon: '🕰️'
+            },
+            {
+                id: 'e2', category: 'emotions', level: 'مشاعر',
+                word: 'Elated', phonetic: 'إيليتِد', meaning: 'مبتهج جداً / في قمة السعادة',
+                keyword: 'إي ليت إيد!',
+                scene: 'تخيل شخصاً فاز بالجائزة الكبرى فطار في الهواء من الفرح وهو يمد "إيده" ليلمس النجوم بابتسامة عريضة!',
+                example: 'The couple was elated when they heard the good news.',
+                icon: '🥳'
+            },
+            {
+                id: 'e3', category: 'emotions', level: 'مشاعر',
+                word: 'Empathy', phonetic: 'إيمباثي', meaning: 'التعاطف / الشعور بآلام الآخرين',
+                keyword: 'إم باصي (أمي في الباص)',
+                scene: 'تخيل أنك ترى شخصاً حزيناً في "الباص"، فتضع قلبك في صندوق وتناوله له قائلاً: أنا أشعر تماماً بما تشعر به!',
+                example: 'Great leaders listen with genuine empathy and kindness.',
+                icon: '💞'
+            },
+            {
+                id: 'e4', category: 'emotions', level: 'مشاعر',
+                word: 'Grumpy', phonetic: 'غْرامبي', meaning: 'متذمر / سريع الغضب وعابس',
+                keyword: 'غراب بي (أبي)',
+                scene: 'تخيل "غراباً" أسود عابس الوجه يرتدي نظارة ويصرخ في الصباح الباكر متذمراً لأن القهوة تأخرت دقيقة واحدة!',
+                example: 'He is always grumpy before he drinks his morning coffee.',
+                icon: '😠'
+            },
+            {
+                id: 'e5', category: 'emotions', level: 'مشاعر',
+                word: 'Serene', phonetic: 'سيرين', meaning: 'هادئ / صافي البال ومطمئن',
+                keyword: 'سريرين!',
+                scene: 'تخيل بحيرة زرقاء صافية تطفو فوقها "سريرين" ناعمين، وتنام عليهما بسلام وهدوء تام دون أي صوت في الكون!',
+                example: 'The lake looked completely serene at sunrise.',
+                icon: '🧘'
+            }
+        ];
+
+        // Memory Palace Room Locations (5 distinct anchors for Stage 3)
+        const PALACE_LOCATIONS = [
+            { id: 'loc1', name: 'الأريكة الملكية', icon: '🛋️', color: 'from-amber-500/20 to-orange-600/20', border: 'border-amber-400/40' },
+            { id: 'loc2', name: 'المكتبة السحرية', icon: '📚', color: 'from-purple-500/20 to-indigo-600/20', border: 'border-purple-400/40' },
+            { id: 'loc3', name: 'اللوحة الذهبية', icon: '🖼️', color: 'from-cyan-500/20 to-blue-600/20', border: 'border-cyan-400/40' },
+            { id: 'loc4', name: 'النافذة المطلة على النجوم', icon: '🪟', color: 'from-emerald-500/20 to-teal-600/20', border: 'border-emerald-400/40' },
+            { id: 'loc5', name: 'المصباح العجيب', icon: '🪔', color: 'from-rose-500/20 to-pink-600/20', border: 'border-rose-400/40' }
+        ];
+
+        /**
+         * ============================================================================
+         * 3. GEMINI API INTEGRATION (Infinite Vocabulary & Custom Mnemonics)
+         * ============================================================================
+         */
+        const GeminiEngine = {
+            apiKey: "", // Runtime injected automatically
+            async callGemini(prompt, schema) {
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${this.apiKey}`;
+                const payload = {
+                    contents: [{ parts: [{ text: prompt }] }],
+                    generationConfig: {
+                        responseMimeType: "application/json",
+                        responseSchema: schema
+                    }
+                };
+
+                let delay = 1000;
+                for (let attempt = 0; attempt < 4; attempt++) {
+                    try {
+                        const response = await fetch(apiUrl, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+                        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                        const data = await response.json();
+                        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                        if (!rawText) throw new Error("Empty response");
+                        return JSON.parse(rawText);
+                    } catch (err) {
+                        if (attempt === 3) throw err;
+                        await new Promise(r => setTimeout(r, delay));
+                        delay *= 2;
+                    }
+                }
+            },
+
+            async generateWordBatch(topicDescription, existingWords = []) {
+                const avoidList = existingWords.slice(-25).join(', ');
+                const prompt = `
+                You are an expert English vocabulary coach specializing in Super Memory Techniques (Keyword Mnemonic Method & Bizarre Visual Association for Arabic speakers).
+                Generate exactly 5 high-value, useful English words related to the topic/level: "${topicDescription}".
+                Do NOT repeat any of these words: [${avoidList}].
+                
+                For each word, provide:
+                1. "word": The English word (capitalized first letter).
+                2. "phonetic": Arabic phonetic pronunciation guide (how it sounds in Arabic letters with tashkeel if helpful).
+                3. "meaning": Clear, accurate Arabic meaning.
+                4. "keyword": A clever, funny Arabic sound-alike keyword (الرابط الصوتي) that sounds very similar to the English pronunciation!
+                5. "scene": A vivid, hilarious, exaggerated, unforgettable mental scene in Arabic (المشهد الذهني الغريب) connecting the Arabic keyword with the actual Arabic meaning.
+                6. "example": A natural English sentence using the word.
+                7. "icon": A single relevant emoji.
+                8. "level": Short Arabic label for the topic/level (e.g. "${topicDescription}").
+                `;
+
+                const schema = {
+                    type: "ARRAY",
+                    items: {
+                        type: "OBJECT",
+                        properties: {
+                            word: { type: "STRING" },
+                            phonetic: { type: "STRING" },
+                            meaning: { type: "STRING" },
+                            keyword: { type: "STRING" },
+                            scene: { type: "STRING" },
+                            example: { type: "STRING" },
+                            icon: { type: "STRING" },
+                            level: { type: "STRING" }
+                        },
+                        required: ["word", "phonetic", "meaning", "keyword", "scene", "example", "icon", "level"]
+                    }
+                };
+
+                const items = await this.callGemini(prompt, schema);
+                return items.map((item, idx) => ({
+                    ...item,
+                    id: 'ai_' + Date.now() + '_' + idx,
+                    category: 'ai_custom'
+                }));
+            },
+
+            async generateSingleWord(targetWord) {
+                const prompt = `
+                You are an expert English vocabulary coach specializing in Super Memory Techniques (Keyword Mnemonic Method & Bizarre Visual Association for Arabic speakers).
+                Create a super-memorable mnemonic flashcard for the English word: "${targetWord}".
+                Provide:
+                1. "word": Properly capitalized English word.
+                2. "phonetic": Arabic phonetic pronunciation.
+                3. "meaning": Accurate Arabic meaning(s).
+                4. "keyword": A funny Arabic sound-alike keyword matching the English pronunciation.
+                5. "scene": A vivid, funny, bizarre mental story in Arabic connecting the keyword to the meaning so the learner NEVER forgets it.
+                6. "example": A clear English example sentence.
+                7. "icon": One expressive emoji.
+                8. "level": "مخصص"
+                `;
+
+                const schema = {
+                    type: "OBJECT",
+                    properties: {
+                        word: { type: "STRING" },
+                        phonetic: { type: "STRING" },
+                        meaning: { type: "STRING" },
+                        keyword: { type: "STRING" },
+                        scene: { type: "STRING" },
+                        example: { type: "STRING" },
+                        icon: { type: "STRING" },
+                        level: { type: "STRING" }
+                    },
+                    required: ["word", "phonetic", "meaning", "keyword", "scene", "example", "icon", "level"]
+                };
+
+                const item = await this.callGemini(prompt, schema);
+                return {
+                    ...item,
+                    id: 'custom_' + Date.now(),
+                    category: 'custom'
+                };
+            }
+        };
+
+        /**
+         * ============================================================================
+         * 4. CORE APPLICATION & GAME STATE CONTROLLER
+         * ============================================================================
+         */
+        const app = {
+            state: {
+                view: 'home', // home, encoding, quiz, palace_setup, palace_recall, summary, bank
+                mode: 'solo', // solo, couple
+                players: [
+                    { name: 'اللاعب الأول', score: 0, avatar: '👑' },
+                    { name: 'شريكي / زوجتي', score: 0, avatar: '💎' }
+                ],
+                activePlayerIdx: 0,
+                selectedCategory: 'beginner',
+                roundWords: [],
+                allKnownWordNames: [],
+                savedWords: [],
+                streak: 0,
+
+                // Stage 1: Encoding
+                encodingIndex: 0,
+                encodingTimer: 10,
+                timerInterval: null,
+
+                // Stage 2: Mnemonic Quiz
+                quizQuestions: [],
+                quizIndex: 0,
+                quizAnswered: false,
+                questionStartTime: 0,
+
+                // Stage 3: Spatial Memory Palace
+                palaceAssignments: {}, // { locId: wordObj }
+                selectedWordForPalace: null,
+                palaceRecallQueue: [],
+                palaceRecallIndex: 0,
+                palaceRecallAnswered: false
+            },
+
+            init() {
+                this.loadStorage();
+                this.updateHeaderStats();
+                this.renderHome();
+                // Pre-load voices
+                if ('speechSynthesis' in window) {
+                    window.speechSynthesis.getVoices();
+                }
+            },
+
+            loadStorage() {
+                try {
+                    const saved = JSON.parse(localStorage.getItem('swp_saved_words') || '[]');
+                    const streak = parseInt(localStorage.getItem('swp_streak') || '0', 10);
+                    this.state.savedWords = Array.isArray(saved) ? saved : [];
+                    this.state.streak = isNaN(streak) ? 0 : streak;
+                    this.state.allKnownWordNames = [
+                        ...BUILTIN_VOCABULARY.map(w => w.word),
+                        ...this.state.savedWords.map(w => w.word)
+                    ];
+                } catch (e) {
+                    this.state.savedWords = [];
+                }
+            },
+
+            saveToBank(wordObj, silent = false) {
+                const exists = this.state.savedWords.some(w => w.word.toLowerCase() === wordObj.word.toLowerCase());
+                if (!exists) {
+                    this.state.savedWords.unshift(wordObj);
+                    localStorage.setItem('swp_saved_words', JSON.stringify(this.state.savedWords));
+                    if (!this.state.allKnownWordNames.includes(wordObj.word)) {
+                        this.state.allKnownWordNames.push(wordObj.word);
+                    }
+                    this.updateHeaderStats();
+                    if (!silent) this.showToast(`تم حفظ "${wordObj.word}" في قصر ذاكرتك 🧠`, 'success');
+                } else if (!silent) {
+                    this.showToast(`الكلمة "${wordObj.word}" محفوظة مسبقاً في بنك الذاكرة.`, 'info');
+                }
+            },
+
+            removeFromBank(id) {
+                this.state.savedWords = this.state.savedWords.filter(w => w.id !== id);
+                localStorage.setItem('swp_saved_words', JSON.stringify(this.state.savedWords));
+                this.updateHeaderStats();
+                this.renderSavedBank();
+                this.showToast('تمت إزالة الكلمة من البنك.', 'info');
+            },
+
+            updateHeaderStats() {
+                document.getElementById('saved-count-badge').textContent = this.state.savedWords.length;
+                document.getElementById('header-streak').textContent = this.state.streak;
+            },
+
+            clearTimer() {
+                if (this.state.timerInterval) {
+                    clearInterval(this.state.timerInterval);
+                    this.state.timerInterval = null;
+                }
+            },
+
+            goHome() {
+                this.clearTimer();
+                this.state.view = 'home';
+                this.renderHome();
+            },
+
+            showToast(message, type = 'info') {
+                const container = document.getElementById('toast-container');
+                const toast = document.createElement('div');
+                const colors = {
+                    success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
+                    error: 'bg-rose-950/95 border-rose-500/50 text-rose-200',
+                    warning: 'bg-amber-950/95 border-amber-500/50 text-amber-200',
+                    info: 'bg-palace-800/95 border-purple-500/50 text-slate-100'
+                };
+                const icons = { success: '✅', error: '⚠️', warning: '💡', info: '✨' };
+
+                toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl border shadow-2xl backdrop-blur-md text-sm font-semibold animate-pop ${colors[type] || colors.info}`;
+                toast.innerHTML = `<span class="text-lg">${icons[type]}</span><span>${message}</span>`;
+                container.appendChild(toast);
+
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    toast.style.transform = 'translateY(10px)';
+                    toast.style.transition = 'all 0.3s ease';
+                    setTimeout(() => toast.remove(), 300);
+                }, 3400);
+            },
+
+            /**
+             * ========================================================================
+             * VIEW 1: HOME SCREEN (Mode Selection + Categories + Infinite AI Deck)
+             * ========================================================================
+             */
+            renderHome() {
+                const main = document.getElementById('main-container');
+                const categories = [
+                    { id: 'beginner', title: 'أساسيات ذكية', desc: 'كلمات يومية بربط بصري سريع', icon: '🌱', badge: 'مبتدئ' },
+                    { id: 'intermediate', title: 'طلاقة المحادثة', desc: 'مفردات تعبيرية ترفع مستواك', icon: '🚀', badge: 'متوسط' },
+                    { id: 'advanced', title: 'بلاغة النخبة', desc: 'كلمات متقدمة تبهر المستمعين', icon: '👑', badge: 'متقدم' },
+                    { id: 'travel', title: 'السفر والمطارات', desc: 'كل ما تحتاجه في رحلاتك', icon: '✈️', badge: 'سفر' },
+                    { id: 'emotions', title: 'المشاعر والحياة', desc: 'عبّر عن أحاسيسك بدقة', icon: '💖', badge: 'مشاعر' },
+                    { id: 'ai_infinite', title: 'توليد لا نهائي جديد', desc: '5 كلمات جديدة كلياً بالذكاء الاصطناعي', icon: '♾️', badge: 'لا نهائي ✨' }
+                ];
+
+                main.innerHTML = `
+                <div class="space-y-8 animate-pop">
+                    <!-- Hero Section -->
+                    <div class="glass-card rounded-3xl p-6 sm:p-8 border border-amber-500/20 relative overflow-hidden">
+                        <div class="absolute -left-10 -top-10 w-44 h-44 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
+                        <div class="absolute -right-10 -bottom-10 w-44 h-44 bg-purple-600/15 rounded-full blur-3xl pointer-events-none"></div>
+                        
+                        <div class="max-w-3xl">
+                            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold mb-3">
+                                <span>🧠</span> تقنية الذاكرة الخارقة • احفظ الكلمة في 10 ثوانٍ ولا تنسها أبداً
+                            </span>
+                            <h2 class="text-2xl sm:text-4xl font-black text-white leading-tight mb-3">
+                                حوّل عقلك إلى <span class="text-amber-400">قصر ذاكرة</span> يتقن الإنجليزية بمتعة!
+                            </h2>
+                            <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                                بدلاً من التكرار الممل، نربط كل كلمة إنجليزية بـ <strong class="text-cyan-300">رابط صوتي عربي طريف</strong> و<strong class="text-purple-300">مشهد تخيلي غريب</strong>، ثم نثبتها داخل غرف قصر الذاكرة. العب بمفردك أو تحدَّ زوجتك في جولة مليئة بالضحك والتعلم!
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Step 1: Game Mode (Solo vs Couple Pass & Play) -->
+                    <div class="glass-card rounded-3xl p-6">
+                        <h3 class="text-lg font-extrabold text-amber-300 mb-4 flex items-center gap-2">
+                            <span>🎮</span> 1. اختر وضع اللعب
+                        </h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <button onclick="app.setMode('solo')" class="btn-press text-right p-5 rounded-2xl border-2 transition flex items-start gap-4 ${this.state.mode === 'solo' ? 'bg-purple-600/25 border-amber-400 gold-glow' : 'bg-palace-950/60 border-white/10 hover:border-white/25'}">
+                                <div class="text-3xl bg-palace-800 p-3 rounded-2xl">🧙‍♂️</div>
+                                <div>
+                                    <div class="font-extrabold text-white text-lg">رحلة فردية (Solo)</div>
+                                    <p class="text-xs text-slate-300 mt-1">ابنِ قصر ذاكرتك الشخصي، اجمع النقاط، وحافظ على سلسلة انتصاراتك اليومية.</p>
+                                </div>
+                            </button>
+
+                            <button onclick="app.setMode('couple')" class="btn-press text-right p-5 rounded-2xl border-2 transition flex items-start gap-4 ${this.state.mode === 'couple' ? 'bg-purple-600/25 border-amber-400 gold-glow' : 'bg-palace-950/60 border-white/10 hover:border-white/25'}">
+                                <div class="text-3xl bg-palace-800 p-3 rounded-2xl">💑</div>
+                                <div>
+                                    <div class="font-extrabold text-white text-lg">تحدي الزوجين (Pass & Play)</div>
+                                    <p class="text-xs text-slate-300 mt-1">العب مع زوجتك على نفس الجهاز! تنافسا في التخيل وسرعة استدعاء الكلمات.</p>
+                                </div>
+                            </button>
+                        </div>
+
+                        <!-- Couple Names Input (Visible only in Couple mode) -->
+                        <div id="couple-names-panel" class="${this.state.mode === 'couple' ? 'grid' : 'hidden'} grid-cols-1 sm:grid-cols-2 gap-4 mt-4 pt-4 border-t border-white/10 animate-pop">
+                            <div>
+                                <label class="block text-xs text-amber-300 font-bold mb-1">👑 اسم اللاعب الأول:</label>
+                                <input type="text" value="${this.state.players[0].name}" onchange="app.updatePlayerName(0, this.value)" class="w-full bg-palace-950 border border-white/15 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+                            </div>
+                            <div>
+                                <label class="block text-xs text-cyan-300 font-bold mb-1">💎 اسم اللاعب الثاني:</label>
+                                <input type="text" value="${this.state.players[1].name}" onchange="app.updatePlayerName(1, this.value)" class="w-full bg-palace-950 border border-white/15 focus:border-cyan-400 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Category & Infinite Generator -->
+                    <div class="glass-card rounded-3xl p-6">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                            <h3 class="text-lg font-extrabold text-amber-300 flex items-center gap-2">
+                                <span>📚</span> 2. اختر حزمة الكلمات أو ولّد كلمات لا نهائية
+                            </h3>
+                            <span class="text-xs text-slate-400">كل جولة تتكون من 5 كلمات عبر 3 مراحل ذكية</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 mb-6">
+                            ${categories.map(cat => `
+                                <button onclick="app.selectCategory('${cat.id}')" class="btn-press text-right p-4 rounded-2xl border-2 transition relative overflow-hidden ${this.state.selectedCategory === cat.id ? 'bg-gradient-to-br from-amber-500/20 to-purple-600/25 border-amber-400 shadow-lg' : 'bg-palace-950/60 border-white/10 hover:border-white/25'}">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <span class="text-2xl">${cat.icon}</span>
+                                        <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${cat.id === 'ai_infinite' ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-400/30' : 'bg-white/10 text-slate-300'}">${cat.badge}</span>
+                                    </div>
+                                    <div class="font-extrabold text-white text-base">${cat.title}</div>
+                                    <div class="text-xs text-slate-400 mt-1">${cat.desc}</div>
+                                </button>
+                            `).join('')}
+                        </div>
+
+                        <button id="btn-start-game" onclick="app.startRound()" class="btn-press w-full py-4 rounded-2xl bg-gradient-to-r from-amber-500 via-yellow-500 to-amber-400 hover:from-amber-400 hover:to-yellow-300 text-slate-950 font-black text-lg sm:text-xl shadow-xl gold-glow flex items-center justify-center gap-3">
+                            <span>🚀</span>
+                            <span>ابدأ رحلة قصر الذاكرة الآن!</span>
+                        </button>
+                    </div>
+                </div>
+                `;
+            },
+
+            setMode(mode) {
+                this.state.mode = mode;
+                this.renderHome();
+            },
+
+            updatePlayerName(idx, val) {
+                this.state.players[idx].name = val.trim() || (idx === 0 ? 'اللاعب الأول' : 'اللاعب الثاني');
+            },
+
+            selectCategory(catId) {
+                this.state.selectedCategory = catId;
+                this.renderHome();
+            },
+
+            /**
+             * ========================================================================
+             * START ROUND (Built-in or Infinite AI Generation)
+             * ========================================================================
+             */
+            async startRound(customTopicPrompt = null) {
+                SoundEngine.init();
+                const btn = document.getElementById('btn-start-game');
+                if (btn) {
+                    btn.disabled = true;
+                    btn.innerHTML = `<span class="animate-spin text-2xl">⏳</span> <span>جاري تحضير غرف القصر والكلمات...</span>`;
+                }
+
+                // Reset scores for new round
+                this.state.players[0].score = 0;
+                this.state.players[1].score = 0;
+                this.state.activePlayerIdx = 0;
+
+                try {
+                    if (customTopicPrompt) {
+                        this.showToast(`الذكاء الاصطناعي يبتكر 5 كلمات في مجال "${customTopicPrompt}"...`, 'info');
+                        const generated = await GeminiEngine.generateWordBatch(customTopicPrompt, this.state.allKnownWordNames);
+                        this.state.roundWords = generated;
+                        generated.forEach(w => this.saveToBank(w, true));
+                    } else if (this.state.selectedCategory === 'ai_infinite') {
+                        const topics = [
+                            'Advanced Daily English & Idioms',
+                            'Business, Leadership & Success',
+                            'Psychology, Mind & Human Behavior',
+                            'Nature, Science & Space',
+                            'Food, Dining & Culinary Arts',
+                            'Art, Creativity & Storytelling'
+                        ];
+                        const randomTopic = topics[Math.floor(Math.random() * topics.length)];
+                        this.showToast('جاري توليد 5 كلمات جديدة كلياً بروابط ذاكرة خارقة...', 'info');
+                        const generated = await GeminiEngine.generateWordBatch(randomTopic, this.state.allKnownWordNames);
+                        this.state.roundWords = generated;
+                        generated.forEach(w => this.saveToBank(w, true));
+                    } else {
+                        const pool = BUILTIN_VOCABULARY.filter(w => w.category === this.state.selectedCategory);
+                        // Shuffle and take 5
+                        this.state.roundWords = [...pool].sort(() => Math.random() - 0.5).slice(0, 5);
+                        this.state.roundWords.forEach(w => this.saveToBank(w, true));
+                    }
+
+                    this.startStage1Encoding();
+                } catch (error) {
+                    // Fallback to shuffled builtin words if offline/throttled
+                    this.showToast('تعذر الاتصال بالمولد السحابي، تم تحميل حزمة من مكتبة القصر الغنية!', 'warning');
+                    this.state.roundWords = [...BUILTIN_VOCABULARY].sort(() => Math.random() - 0.5).slice(0, 5);
+                    this.startStage1Encoding();
+                }
+            },
+
+            /**
+             * ========================================================================
+             * STAGE 1: MEMORY ENCODING & BIZARRE VISUALIZATION (10s Timer)
+             * ========================================================================
+             */
+            startStage1Encoding() {
+                this.state.view = 'encoding';
+                this.state.encodingIndex = 0;
+                this.renderEncodingCard();
+            },
+
+            renderEncodingCard() {
+                this.clearTimer();
+                const wordObj = this.state.roundWords[this.state.encodingIndex];
+                const total = this.state.roundWords.length;
+                const currentNum = this.state.encodingIndex + 1;
+                this.state.encodingTimer = 10;
+
+                // Automatically pronounce word clearly
+                setTimeout(() => SoundEngine.speak(wordObj.word, false), 250);
+
+                const main = document.getElementById('main-container');
+                main.innerHTML = `
+                <div class="max-w-3xl mx-auto space-y-5 animate-pop">
+                    <!-- Stage Progress Header -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 glass-card px-5 py-3.5 rounded-2xl">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-1 rounded-lg bg-purple-600/30 border border-purple-400/40 text-purple-200 text-xs font-bold">المرحلة 1 من 3</span>
+                            <span class="font-bold text-sm text-white">غرفة الترميز والتخيل البصري</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs text-slate-400">الكلمة</span>
+                            <span class="font-black text-amber-400 text-base">${currentNum} / ${total}</span>
+                        </div>
+                    </div>
+
+                    ${this.state.mode === 'couple' ? `
+                        <div class="bg-gradient-to-r from-amber-500/20 via-purple-600/20 to-cyan-500/20 border border-amber-400/30 rounded-2xl px-4 py-2.5 text-center text-sm font-bold text-amber-200">
+                            💑 شاهدا وتخيلا المشهد معاً! ستتنافسان في استدعائه بعد قليل
+                        </div>
+                    ` : ''}
+
+                    <!-- Main Mnemonic Flashcard -->
+                    <div class="glass-card rounded-3xl p-6 sm:p-8 border-2 border-amber-400/30 relative overflow-hidden">
+                        <div class="flex flex-wrap items-start justify-between gap-4 border-b border-white/10 pb-6 mb-6">
+                            <div>
+                                <div class="flex items-center gap-3 mb-2">
+                                    <span class="text-4xl animate-float">${wordObj.icon}</span>
+                                    <h2 class="font-en text-4xl sm:text-5xl font-black text-white tracking-tight">${wordObj.word}</h2>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-3 mt-2">
+                                    <span class="px-3 py-1 rounded-xl bg-white/10 text-amber-300 text-sm font-bold">النطق: ${wordObj.phonetic}</span>
+                                    <span class="px-3 py-1 rounded-xl bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-base font-extrabold">المعنى: ${wordObj.meaning}</span>
+                                </div>
+                            </div>
+
+                            <!-- Audio Pronunciation Controls -->
+                            <div class="flex items-center gap-2">
+                                <button onclick="SoundEngine.speak('${wordObj.word.replace(/'/g, "\\'")}', false)" class="btn-press flex items-center gap-1.5 bg-cyan-600 hover:bg-cyan-500 text-white px-4 py-2.5 rounded-xl font-bold text-sm shadow-md">
+                                    <span>🔊</span> <span>نطق</span>
+                                </button>
+                                <button onclick="SoundEngine.speak('${wordObj.word.replace(/'/g, "\\'")}', true)" class="btn-press flex items-center gap-1 bg-palace-800 hover:bg-palace-700 text-cyan-300 px-3 py-2.5 rounded-xl font-bold text-xs border border-cyan-500/30" title="نطق بطيء">
+                                    <span>🐢</span> <span>بطيء</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Super Memory Keyword & Bizarre Scene -->
+                        <div class="space-y-4">
+                            <div class="bg-gradient-to-l from-amber-500/15 to-transparent border-r-4 border-amber-400 p-4 rounded-2xl">
+                                <div class="text-xs font-bold text-amber-300 mb-1">🔑 الرابط الصوتي الخارق (Keyword Link):</div>
+                                <div class="text-xl sm:text-2xl font-black text-white">${wordObj.keyword}</div>
+                            </div>
+
+                            <div class="bg-palace-950/80 border border-purple-500/30 p-5 rounded-2xl">
+                                <div class="text-xs font-bold text-purple-300 mb-2 flex items-center gap-1.5">
+                                    <span>🎬</span> <span>المشهد الذهني الغريب (أغمض عينيك وتخيله بوضوح!):</span>
+                                </div>
+                                <p class="text-base sm:text-lg text-slate-100 leading-relaxed font-semibold">
+                                    ${wordObj.scene}
+                                </p>
+                            </div>
+
+                            <!-- Example Sentence -->
+                            <div class="flex items-center justify-between gap-3 bg-white/5 px-4 py-3 rounded-xl">
+                                <p class="font-en text-xs sm:text-sm text-slate-300 italic">"${wordObj.example}"</p>
+                                <button onclick="SoundEngine.speak('${wordObj.example.replace(/'/g, "\\'")}', false)" class="text-cyan-400 hover:text-cyan-300 text-sm font-bold shrink-0">🔊 الجملة</button>
+                            </div>
+                        </div>
+
+                        <!-- 10-Second Visualization Countdown Bar -->
+                        <div class="mt-6 pt-5 border-t border-white/10">
+                            <div class="flex items-center justify-between text-xs mb-2">
+                                <span class="text-amber-300 font-bold">⏳ مؤقت التثبيت البصري في الدماغ:</span>
+                                <span id="viz-timer-text" class="font-black text-amber-400 text-sm">10 ثوانٍ</span>
+                            </div>
+                            <div class="w-full h-2.5 bg-palace-950 rounded-full overflow-hidden">
+                                <div id="viz-timer-bar" class="h-full bg-gradient-to-r from-amber-400 to-purple-500 transition-all duration-1000 ease-linear" style="width: 100%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Navigation Button -->
+                    <div class="flex items-center justify-between gap-3">
+                        <button onclick="app.saveToBank(app.state.roundWords[${this.state.encodingIndex}])" class="btn-press px-4 py-3.5 rounded-2xl bg-palace-800 hover:bg-palace-700 text-amber-300 font-bold text-sm border border-amber-500/30">
+                            ⭐ حفظ في البنك
+                        </button>
+                        <button onclick="app.nextEncodingCard()" class="btn-press flex-grow py-3.5 px-6 rounded-2xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-extrabold text-base shadow-lg">
+                            ${currentNum < total ? 'تخيلتها! الكلمة التالية ⬅️' : 'انتهينا من التخيل! ابدأ التحدي ⚡'}
+                        </button>
+                    </div>
+                </div>
+                `;
+
+                this.state.timerInterval = setInterval(() => {
+                    this.state.encodingTimer--;
+                    const txt = document.getElementById('viz-timer-text');
+                    const bar = document.getElementById('viz-timer-bar');
+                    if (txt && bar) {
+                        if (this.state.encodingTimer > 0) {
+                            txt.textContent = `${this.state.encodingTimer} ثوانٍ`;
+                            bar.style.width = `${(this.state.encodingTimer / 10) * 100}%`;
+                        } else {
+                            txt.textContent = '✨ تم تثبيت الصورة في ذاكرتك!';
+                            bar.style.width = '0%';
+                            this.clearTimer();
+                        }
+                    }
+                }, 1000);
+            },
+
+            nextEncodingCard() {
+                this.clearTimer();
+                if (this.state.encodingIndex < this.state.roundWords.length - 1) {
+                    this.state.encodingIndex++;
+                    this.renderEncodingCard();
+                } else {
+                    this.startStage2Quiz();
+                }
+            },
+
+            /**
+             * ========================================================================
+             * STAGE 2: MNEMONIC RECALL CHALLENGE (Speed & Association Quiz)
+             * ========================================================================
+             */
+            startStage2Quiz() {
+                this.state.view = 'quiz';
+                this.state.quizIndex = 0;
+                this.state.activePlayerIdx = 0;
+
+                // Build questions: For couple mode, create 2 turns per word (10 questions total) or alternating turns
+                const baseWords = [...this.state.roundWords].sort(() => Math.random() - 0.5);
+                let queue = [];
+
+                if (this.state.mode === 'couple') {
+                    // Each player gets 5 questions (10 total) so both get equal turns!
+                    const p1Words = [...this.state.roundWords].sort(() => Math.random() - 0.5);
+                    const p2Words = [...this.state.roundWords].sort(() => Math.random() - 0.5);
+                    for (let i = 0; i < 5; i++) {
+                        queue.push({ wordObj: p1Words[i], playerIdx: 0, type: i % 2 === 0 ? 'scene_to_word' : 'word_to_meaning' });
+                        queue.push({ wordObj: p2Words[i], playerIdx: 1, type: i % 2 === 1 ? 'scene_to_word' : 'word_to_meaning' });
+                    }
+                } else {
+                    queue = baseWords.map((w, i) => ({
+                        wordObj: w,
+                        playerIdx: 0,
+                        type: i % 2 === 0 ? 'scene_to_word' : 'word_to_meaning'
+                    }));
+                }
+
+                this.state.quizQuestions = queue;
+                this.renderQuizQuestion();
+            },
+
+            renderQuizQuestion() {
+                const q = this.state.quizQuestions[this.state.quizIndex];
+                const total = this.state.quizQuestions.length;
+                this.state.quizAnswered = false;
+                this.state.questionStartTime = Date.now();
+                this.state.activePlayerIdx = q.playerIdx;
+
+                // Build 4 options (1 correct + 3 distractors)
+                const distractorPool = [...this.state.roundWords, ...BUILTIN_VOCABULARY]
+                    .filter(item => item.word.toLowerCase() !== q.wordObj.word.toLowerCase());
+                // Deduplicate distractors
+                const uniqueDistractors = [];
+                const seen = new Set();
+                for (const d of distractorPool.sort(() => Math.random() - 0.5)) {
+                    if (!seen.has(d.word)) {
+                        seen.add(d.word);
+                        uniqueDistractors.push(d);
+                    }
+                    if (uniqueDistractors.length === 3) break;
+                }
+
+                const options = [q.wordObj, ...uniqueDistractors].sort(() => Math.random() - 0.5);
+                const activePlayer = this.state.players[q.playerIdx];
+
+                if (q.type === 'word_to_meaning') {
+                    setTimeout(() => SoundEngine.speak(q.wordObj.word, false), 200);
+                }
+
+                const main = document.getElementById('main-container');
+                main.innerHTML = `
+                <div class="max-w-3xl mx-auto space-y-5 animate-pop">
+                    <!-- Top Bar -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 glass-card px-5 py-3.5 rounded-2xl">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-bold">المرحلة 2 من 3</span>
+                            <span class="font-bold text-sm text-white">تحدي استدعاء الرابط الخارق</span>
+                        </div>
+                        <span class="font-black text-cyan-300 text-sm">السؤال ${this.state.quizIndex + 1} / ${total}</span>
+                    </div>
+
+                    <!-- Scoreboard -->
+                    ${this.renderScoreboardHTML()}
+
+                    <!-- Question Card -->
+                    <div class="glass-card rounded-3xl p-6 sm:p-8 border border-white/15">
+                        ${this.state.mode === 'couple' ? `
+                            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500 text-slate-950 font-black text-sm mb-4 shadow-md">
+                                <span>${activePlayer.avatar}</span>
+                                <span>دور: ${activePlayer.name}</span>
+                            </div>
+                        ` : ''}
+
+                        ${q.type === 'scene_to_word' ? `
+                            <div class="text-xs font-bold text-purple-300 mb-2">🎬 ما هي الكلمة الإنجليزية المرتبطة بهذا المشهد والرابط؟</div>
+                            <div class="bg-palace-950/80 border border-purple-500/30 p-4 rounded-2xl mb-3">
+                                <span class="text-xs text-amber-300 font-bold block mb-1">🔑 الرابط: ${q.wordObj.keyword}</span>
+                                <p class="text-base sm:text-lg text-white font-semibold leading-relaxed">${q.wordObj.scene}</p>
+                            </div>
+                        ` : `
+                            <div class="text-xs font-bold text-cyan-300 mb-2">🎧 ما هو المعنى الصحيح لهذه الكلمة؟</div>
+                            <div class="flex items-center justify-between bg-palace-950/80 border border-cyan-500/30 p-5 rounded-2xl mb-3">
+                                <div>
+                                    <h3 class="font-en text-3xl sm:text-4xl font-black text-white">${q.wordObj.word}</h3>
+                                    <span class="text-xs text-slate-400">النطق: ${q.wordObj.phonetic}</span>
+                                </div>
+                                <button onclick="SoundEngine.speak('${q.wordObj.word.replace(/'/g, "\\'")}', false)" class="btn-press bg-cyan-600 hover:bg-cyan-500 text-white p-3 rounded-xl font-bold">🔊</button>
+                            </div>
+                        `}
+
+                        <!-- Answer Options -->
+                        <div id="quiz-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mt-5">
+                            ${options.map((opt, idx) => `
+                                <button onclick="app.handleQuizAnswer(${idx}, '${opt.word.replace(/'/g, "\\'")}')" id="opt-btn-${idx}" class="btn-press text-right p-4 rounded-2xl bg-palace-950/75 hover:bg-palace-800 border-2 border-white/10 hover:border-amber-400/60 transition flex items-center justify-between gap-3">
+                                    ${q.type === 'scene_to_word' ? `
+                                        <div>
+                                            <div class="font-en text-xl font-extrabold text-white">${opt.word}</div>
+                                            <div class="text-xs text-slate-400">${opt.phonetic}</div>
+                                        </div>
+                                        <span class="text-xl">${opt.icon}</span>
+                                    ` : `
+                                        <div class="font-bold text-base text-white">${opt.meaning}</div>
+                                        <span class="text-xl">${opt.icon}</span>
+                                    `}
+                                </button>
+                            `).join('')}
+                        </div>
+
+                        <!-- Feedback Area -->
+                        <div id="quiz-feedback" class="hidden mt-5 p-4 rounded-2xl border"></div>
+                    </div>
+                </div>
+                `;
+            },
+
+            handleQuizAnswer(btnIdx, selectedWord) {
+                if (this.state.quizAnswered) return;
+                this.state.quizAnswered = true;
+
+                const q = this.state.quizQuestions[this.state.quizIndex];
+                const isCorrect = selectedWord.toLowerCase() === q.wordObj.word.toLowerCase();
+                const elapsedSec = (Date.now() - this.state.questionStartTime) / 1000;
+                const speedBonus = elapsedSec < 4 ? 50 : (elapsedSec < 7 ? 25 : 10);
+
+                const clickedBtn = document.getElementById(`opt-btn-${btnIdx}`);
+                const feedback = document.getElementById('quiz-feedback');
+
+                SoundEngine.speak(q.wordObj.word, false);
+
+                if (isCorrect) {
+                    SoundEngine.playSuccess();
+                    const earned = 100 + speedBonus;
+                    this.state.players[q.playerIdx].score += earned;
+                    clickedBtn.classList.remove('border-white/10');
+                    clickedBtn.classList.add('bg-emerald-900/60', 'border-emerald-400');
+
+                    feedback.className = 'mt-5 p-4 rounded-2xl border bg-emerald-950/80 border-emerald-500/40 flex flex-wrap items-center justify-between gap-3 animate-pop';
+                    feedback.innerHTML = `
+                        <div>
+                            <div class="font-extrabold text-emerald-300 text-base">🎉 إجابة عبقرية! (+${earned} نقطة)</div>
+                            <div class="text-xs text-slate-300 mt-0.5"><strong class="font-en text-white">${q.wordObj.word}</strong> = ${q.wordObj.meaning} (${q.wordObj.keyword})</div>
+                        </div>
+                        <button onclick="app.nextQuizQuestion()" class="btn-press px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm">التالي ⬅️</button>
+                    `;
+                } else {
+                    SoundEngine.playError();
+                    clickedBtn.classList.remove('border-white/10');
+                    clickedBtn.classList.add('bg-rose-900/60', 'border-rose-400');
+
+                    feedback.className = 'mt-5 p-4 rounded-2xl border bg-rose-950/80 border-rose-500/40 flex flex-wrap items-center justify-between gap-3 animate-pop';
+                    feedback.innerHTML = `
+                        <div>
+                            <div class="font-extrabold text-rose-300 text-base">💡 تذكّر الرابط الخارق!</div>
+                            <div class="text-xs text-slate-200 mt-0.5">الإجابة الصحيحة: <strong class="font-en text-amber-300 text-sm">${q.wordObj.word}</strong> (${q.wordObj.meaning}) — الرابط: <strong>${q.wordObj.keyword}</strong></div>
+                        </div>
+                        <button onclick="app.nextQuizQuestion()" class="btn-press px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm">التالي ⬅️</button>
+                    `;
+                }
+            },
+
+            nextQuizQuestion() {
+                if (this.state.quizIndex < this.state.quizQuestions.length - 1) {
+                    this.state.quizIndex++;
+                    this.renderQuizQuestion();
+                } else {
+                    this.startStage3PalaceSetup();
+                }
+            },
+
+            /**
+             * ========================================================================
+             * STAGE 3: SPATIAL MEMORY PALACE (Place Words in Rooms & Recall)
+             * ========================================================================
+             */
+            startStage3PalaceSetup() {
+                this.state.view = 'palace_setup';
+                this.state.palaceAssignments = {};
+                this.state.selectedWordForPalace = this.state.roundWords[0]?.id || null;
+                this.renderPalaceSetup();
+            },
+
+            renderPalaceSetup() {
+                const assignedIds = Object.values(this.state.palaceAssignments).map(w => w.id);
+                const unassignedWords = this.state.roundWords.filter(w => !assignedIds.includes(w.id));
+
+                // Auto-select first unassigned word
+                if (unassignedWords.length > 0 && !unassignedWords.some(w => w.id === this.state.selectedWordForPalace)) {
+                    this.state.selectedWordForPalace = unassignedWords[0].id;
+                }
+
+                const allPlaced = unassignedWords.length === 0;
+
+                const main = document.getElementById('main-container');
+                main.innerHTML = `
+                <div class="max-w-4xl mx-auto space-y-5 animate-pop">
+                    <div class="flex flex-wrap items-center justify-between gap-3 glass-card px-5 py-3.5 rounded-2xl">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-1 rounded-lg bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 text-xs font-bold">المرحلة 3 من 3</span>
+                            <span class="font-bold text-sm text-white">قصر الذاكرة المكاني (Memory Palace)</span>
+                        </div>
+                        <span class="text-xs text-amber-300 font-bold">رتّب الكلمات في أركان الغرفة لتثبيتها للأبد!</span>
+                    </div>
+
+                    <div class="glass-card rounded-3xl p-6 border border-cyan-500/25">
+                        <p class="text-sm text-slate-300 mb-4">
+                            🏛️ <strong class="text-white">سر أبطال الذاكرة العالميين:</strong> اختر كلمة من الأسفل ثم اضغط على قطعة الأثاث التي تريد تخيلها فوقها داخل القصر!
+                        </p>
+
+                        <!-- Unassigned Words Bank -->
+                        <div class="flex flex-wrap gap-2.5 mb-6 min-h-[54px] p-3 rounded-2xl bg-palace-950/70 border border-white/10">
+                            ${unassignedWords.length > 0 ? unassignedWords.map(w => `
+                                <button onclick="app.selectPalaceWord('${w.id}')" class="btn-press px-4 py-2 rounded-xl font-bold text-sm flex items-center gap-2 transition ${this.state.selectedWordForPalace === w.id ? 'bg-amber-400 text-slate-950 shadow-lg scale-105' : 'bg-palace-800 text-white border border-white/15 hover:border-amber-400'}">
+                                    <span>${w.icon}</span>
+                                    <span class="font-en">${w.word}</span>
+                                    <span class="text-xs opacity-80">(${w.meaning})</span>
+                                </button>
+                            `).join('') : `
+                                <div class="w-full text-center text-emerald-300 font-bold text-sm py-1">
+                                    ✨ رائع! تم توزيع جميع الكلمات الخمس في أركان القصر!
+                                </div>
+                            `}
+                        </div>
+
+                        <!-- 5 Room Locations Grid -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                            ${PALACE_LOCATIONS.map(loc => {
+                                const assigned = this.state.palaceAssignments[loc.id];
+                                return `
+                                <div onclick="app.assignWordToLocation('${loc.id}')" class="btn-press cursor-pointer rounded-2xl p-4 bg-gradient-to-br ${loc.color} border-2 ${assigned ? 'border-emerald-400' : loc.border} hover:brightness-110 transition flex flex-col justify-between min-h-[135px]">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-3xl">${loc.icon}</span>
+                                        <span class="text-xs font-extrabold text-slate-200 bg-black/30 px-2.5 py-1 rounded-lg">${loc.name}</span>
+                                    </div>
+                                    ${assigned ? `
+                                        <div class="mt-3 bg-palace-950/90 p-3 rounded-xl border border-emerald-400/40 animate-pop">
+                                            <div class="flex items-center justify-between">
+                                                <span class="font-en font-black text-amber-300 text-base">${assigned.word}</span>
+                                                <span class="text-lg">${assigned.icon}</span>
+                                            </div>
+                                            <div class="text-xs text-slate-300 mt-0.5">${assigned.meaning}</div>
+                                        </div>
+                                    ` : `
+                                        <div class="mt-3 text-center py-3 border border-dashed border-white/20 rounded-xl text-xs text-slate-300">
+                                            اضغط لوضع الكلمة المحددة هنا
+                                        </div>
+                                    `}
+                                </div>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        ${allPlaced ? `
+                            <button onclick="app.startStage3PalaceRecall()" class="btn-press w-full mt-6 py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-black text-lg shadow-xl animate-pop">
+                                👁️ أغمضنا الستائر! اختبر تذكّرك لأماكن الكلمات الآن 🚀
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>
+                `;
+            },
+
+            selectPalaceWord(wordId) {
+                this.state.selectedWordForPalace = wordId;
+                this.renderPalaceSetup();
+            },
+
+            assignWordToLocation(locId) {
+                if (this.state.palaceAssignments[locId]) {
+                    // Unassign if clicked again
+                    delete this.state.palaceAssignments[locId];
+                    this.renderPalaceSetup();
+                    return;
+                }
+                const wordObj = this.state.roundWords.find(w => w.id === this.state.selectedWordForPalace);
+                if (!wordObj) return;
+
+                this.state.palaceAssignments[locId] = wordObj;
+                SoundEngine.playTone(600, 'sine', 0.15, 0, 0.12);
+                SoundEngine.speak(wordObj.word, false);
+                this.renderPalaceSetup();
+            },
+
+            startStage3PalaceRecall() {
+                this.state.view = 'palace_recall';
+                this.state.palaceRecallQueue = [...PALACE_LOCATIONS].sort(() => Math.random() - 0.5);
+                this.state.palaceRecallIndex = 0;
+                this.renderPalaceRecall();
+            },
+
+            renderPalaceRecall() {
+                const loc = this.state.palaceRecallQueue[this.state.palaceRecallIndex];
+                const correctWord = this.state.palaceAssignments[loc.id];
+                this.state.palaceRecallAnswered = false;
+
+                // Alternate players in couple mode
+                const playerIdx = this.state.mode === 'couple' ? (this.state.palaceRecallIndex % 2) : 0;
+                const activePlayer = this.state.players[playerIdx];
+
+                const options = [...this.state.roundWords].sort(() => Math.random() - 0.5);
+
+                const main = document.getElementById('main-container');
+                main.innerHTML = `
+                <div class="max-w-3xl mx-auto space-y-5 animate-pop">
+                    <div class="flex items-center justify-between glass-card px-5 py-3.5 rounded-2xl">
+                        <span class="font-bold text-sm text-cyan-300">🏛️ اختبار قصر الذاكرة المكاني</span>
+                        <span class="font-black text-amber-400 text-sm">الموقع ${this.state.palaceRecallIndex + 1} / 5</span>
+                    </div>
+
+                    ${this.renderScoreboardHTML()}
+
+                    <div class="glass-card rounded-3xl p-6 sm:p-8 border border-cyan-400/30 text-center">
+                        ${this.state.mode === 'couple' ? `
+                            <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-cyan-400 text-slate-950 font-black text-xs mb-4">
+                                <span>${activePlayer.avatar}</span> <span>دور: ${activePlayer.name}</span>
+                            </div>
+                        ` : ''}
+
+                        <div class="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-br ${loc.color} border-2 ${loc.border} flex items-center justify-center text-5xl mb-3 shadow-lg">
+                            ${loc.icon}
+                        </div>
+                        <h3 class="text-2xl font-black text-white mb-1">ماذا وضعت فوق "${loc.name}"؟</h3>
+                        <p class="text-xs text-slate-400 mb-6">استرجع الصورة الذهنية للمكان واختر الكلمة الصحيحة</p>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-right">
+                            ${options.map((opt, i) => `
+                                <button onclick="app.handlePalaceRecallAnswer(${i}, '${opt.id}', ${playerIdx})" id="palace-opt-${i}" class="btn-press p-4 rounded-2xl bg-palace-950/80 hover:bg-palace-800 border-2 border-white/10 hover:border-cyan-400 transition flex items-center justify-between">
+                                    <div>
+                                        <div class="font-en font-extrabold text-lg text-white">${opt.word}</div>
+                                        <div class="text-xs text-slate-400">${opt.meaning}</div>
+                                    </div>
+                                    <span class="text-xl">${opt.icon}</span>
+                                </button>
+                            `).join('')}
+                        </div>
+
+                        <div id="palace-feedback" class="hidden mt-5 p-4 rounded-2xl border text-right"></div>
+                    </div>
+                </div>
+                `;
+            },
+
+            handlePalaceRecallAnswer(btnIdx, selectedId, playerIdx) {
+                if (this.state.palaceRecallAnswered) return;
+                this.state.palaceRecallAnswered = true;
+
+                const loc = this.state.palaceRecallQueue[this.state.palaceRecallIndex];
+                const correctWord = this.state.palaceAssignments[loc.id];
+                const isCorrect = selectedId === correctWord.id;
+                const btn = document.getElementById(`palace-opt-${btnIdx}`);
+                const feedback = document.getElementById('palace-feedback');
+
+                SoundEngine.speak(correctWord.word, false);
+
+                if (isCorrect) {
+                    SoundEngine.playSuccess();
+                    this.state.players[playerIdx].score += 150;
+                    btn.classList.add('bg-emerald-900/60', 'border-emerald-400');
+                    feedback.className = 'mt-5 p-4 rounded-2xl border bg-emerald-950/80 border-emerald-500/40 flex items-center justify-between gap-3 animate-pop';
+                    feedback.innerHTML = `
+                        <div class="font-extrabold text-emerald-300 text-sm">🎯 ذاكرة حديدية! (+150 نقطة)</div>
+                        <button onclick="app.nextPalaceRecall()" class="btn-press px-5 py-2 rounded-xl bg-emerald-400 text-slate-950 font-black text-sm">متابعة ⬅️</button>
+                    `;
+                } else {
+                    SoundEngine.playError();
+                    btn.classList.add('bg-rose-900/60', 'border-rose-400');
+                    feedback.className = 'mt-5 p-4 rounded-2xl border bg-rose-950/80 border-rose-500/40 flex items-center justify-between gap-3 animate-pop';
+                    feedback.innerHTML = `
+                        <div class="text-xs text-rose-200">كانت الكلمة في <strong>${loc.name}</strong> هي: <strong class="font-en text-amber-300 text-sm">${correctWord.word}</strong></div>
+                        <button onclick="app.nextPalaceRecall()" class="btn-press px-5 py-2 rounded-xl bg-amber-400 text-slate-950 font-black text-sm">متابعة ⬅️</button>
+                    `;
+                }
+            },
+
+            nextPalaceRecall() {
+                if (this.state.palaceRecallIndex < this.state.palaceRecallQueue.length - 1) {
+                    this.state.palaceRecallIndex++;
+                    this.renderPalaceRecall();
+                } else {
+                    this.finishRound();
+                }
+            },
+
+            /**
+             * ========================================================================
+             * ROUND SUMMARY & VICTORY CELEBRATION
+             * ========================================================================
+             */
+            finishRound() {
+                SoundEngine.playVictory();
+                this.state.streak++;
+                localStorage.setItem('swp_streak', this.state.streak.toString());
+                this.updateHeaderStats();
+
+                const p1 = this.state.players[0];
+                const p2 = this.state.players[1];
+                let winnerBanner = '';
+
+                if (this.state.mode === 'couple') {
+                    if (p1.score > p2.score) {
+                        winnerBanner = `🏆 الفائز في هذه الجولة: <span class="text-amber-300">${p1.name}</span>!`;
+                    } else if (p2.score > p1.score) {
+                        winnerBanner = `🏆 الفائز في هذه الجولة: <span class="text-cyan-300">${p2.name}</span>!`;
+                    } else {
+                        winnerBanner = `🤝 تعادل أسطوري بين <span class="text-amber-300">${p1.name}</span> و <span class="text-cyan-300">${p2.name}</span>!`;
+                    }
+                } else {
+                    winnerBanner = `🌟 أتقنت 5 كلمات جديدة وأضفتها إلى قصر ذاكرتك!`;
+                }
+
+                const main = document.getElementById('main-container');
+                main.innerHTML = `
+                <div class="max-w-3xl mx-auto space-y-6 animate-pop">
+                    <div class="glass-card rounded-3xl p-8 border-2 border-amber-400/40 text-center gold-glow">
+                        <div class="text-6xl mb-3 animate-bounce">👑</div>
+                        <h2 class="text-2xl sm:text-3xl font-black text-white mb-2">${winnerBanner}</h2>
+                        <p class="text-slate-300 text-sm mb-6">تم حفظ جميع كلمات الجولة تلقائياً في <strong>بنك الذاكرة</strong> للمراجعة في أي وقت.</p>
+
+                        ${this.renderScoreboardHTML()}
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-6">
+                            <button onclick="app.startRound()" class="btn-press py-4 px-6 rounded-2xl bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-black text-base shadow-lg">
+                                ♾️ جولة جديدة (5 كلمات أخرى)
+                            </button>
+                            <button onclick="app.goHome()" class="btn-press py-4 px-6 rounded-2xl bg-palace-800 hover:bg-palace-700 text-white font-bold text-base border border-white/15">
+                                🏠 العودة للقائمة الرئيسية
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Review Learned Words -->
+                    <div class="glass-card rounded-3xl p-6">
+                        <h3 class="font-extrabold text-amber-300 text-base mb-4">📜 ملخص كلمات هذه الجولة (اضغط للاستماع):</h3>
+                        <div class="space-y-3">
+                            ${this.state.roundWords.map(w => `
+                                <div class="flex flex-wrap items-center justify-between gap-3 bg-palace-950/75 p-4 rounded-2xl border border-white/10">
+                                    <div>
+                                        <div class="flex items-center gap-2">
+                                            <span class="text-xl">${w.icon}</span>
+                                            <span class="font-en font-black text-lg text-white">${w.word}</span>
+                                            <span class="text-xs text-emerald-300 font-bold">(${w.meaning})</span>
+                                        </div>
+                                        <div class="text-xs text-amber-300/90 mt-1">🔑 ${w.keyword}</div>
+                                    </div>
+                                    <button onclick="SoundEngine.speak('${w.word.replace(/'/g, "\\'")}', false)" class="btn-press bg-cyan-600/30 hover:bg-cyan-600/50 text-cyan-200 px-3.5 py-2 rounded-xl text-xs font-bold border border-cyan-400/30">
+                                        🔊 استمع
+                                    </button>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+                `;
+            },
+
+            renderScoreboardHTML() {
+                if (this.state.mode === 'solo') {
+                    return `
+                    <div class="bg-palace-950/70 border border-amber-500/25 rounded-2xl p-4 flex items-center justify-between">
+                        <div class="flex items-center gap-2.5">
+                            <span class="text-2xl">🧙‍♂️</span>
+                            <span class="font-bold text-white text-sm">نقاطك في الجولة</span>
+                        </div>
+                        <span class="font-black text-2xl text-amber-400">${this.state.players[0].score}</span>
+                    </div>
+                    `;
+                }
+                return `
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-palace-950/80 border ${this.state.activePlayerIdx === 0 ? 'border-amber-400' : 'border-white/10'} rounded-2xl p-3.5 flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xl">${this.state.players[0].avatar}</span>
+                            <span class="font-bold text-white text-xs sm:text-sm truncate max-w-[100px]">${this.state.players[0].name}</span>
+                        </div>
+                        <span class="font-black text-xl text-amber-400">${this.state.players[0].score}</span>
+                    </div>
+                    <div class="bg-palace-950/80 border ${this.state.activePlayerIdx === 1 ? 'border-cyan-400' : 'border-white/10'} rounded-2xl p-3.5 flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xl">${this.state.players[1].avatar}</span>
+                            <span class="font-bold text-white text-xs sm:text-sm truncate max-w-[100px]">${this.state.players[1].name}</span>
+                        </div>
+                        <span class="font-black text-xl text-cyan-400">${this.state.players[1].score}</span>
+                    </div>
+                </div>
+                `;
+            },
+
+            /**
+             * ========================================================================
+             * SAVED MEMORY BANK VIEW
+             * ========================================================================
+             */
+            openSavedBank() {
+                this.clearTimer();
+                this.state.view = 'bank';
+                this.renderSavedBank();
+            },
+
+            renderSavedBank() {
+                const main = document.getElementById('main-container');
+                const words = this.state.savedWords;
+
+                main.innerHTML = `
+                <div class="space-y-6 animate-pop">
+                    <div class="flex flex-wrap items-center justify-between gap-4 glass-card p-6 rounded-3xl border border-amber-500/25">
+                        <div>
+                            <h2 class="text-2xl font-black text-white flex items-center gap-2">
+                                <span>🧠</span> بنك قصر الذاكرة (${words.length} كلمة)
+                            </h2>
+                            <p class="text-xs sm:text-sm text-slate-300 mt-1">جميع الكلمات التي تعلمتها أو ابتكرتها بالذكاء الاصطناعي محفوظة هنا.</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            ${words.length >= 5 ? `
+                                <button onclick="app.playFromSavedBank()" class="btn-press px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-extrabold text-sm">
+                                    🎮 العب مراجعة من كلماتك
+                                </button>
+                            ` : ''}
+                            <button onclick="app.goHome()" class="btn-press px-4 py-2.5 rounded-xl bg-palace-800 hover:bg-palace-700 text-white font-bold text-sm border border-white/15">
+                                🏠 الرئيسية
+                            </button>
+                        </div>
+                    </div>
+
+                    ${words.length === 0 ? `
+                        <div class="glass-card rounded-3xl p-12 text-center">
+                            <div class="text-5xl mb-3">🏰</div>
+                            <h3 class="text-lg font-bold text-white mb-2">قصر ذاكرتك لا يزال فارغاً!</h3>
+                            <p class="text-sm text-slate-400 mb-5">ابدأ جولة لعب أو استخدم زر "اصنع بطاقتك بالذكاء الاصطناعي" لإضافة أول كلمة.</p>
+                            <button onclick="app.goHome()" class="btn-press px-6 py-3 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-sm">ابدأ الآن</button>
+                        </div>
+                    ` : `
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            ${words.map(w => `
+                                <div class="glass-card rounded-2xl p-5 border border-white/10 flex flex-col justify-between gap-3">
+                                    <div>
+                                        <div class="flex items-start justify-between gap-2 mb-2">
+                                            <div class="flex items-center gap-2">
+                                                <span class="text-2xl">${w.icon || '✨'}</span>
+                                                <div>
+                                                    <h4 class="font-en text-xl font-black text-white">${w.word}</h4>
+                                                    <span class="text-xs text-slate-400">${w.phonetic} • <strong class="text-emerald-300">${w.meaning}</strong></span>
+                                                </div>
+                                            </div>
+                                            <div class="flex items-center gap-1.5">
+                                                <button onclick="SoundEngine.speak('${w.word.replace(/'/g, "\\'")}', false)" class="p-2 rounded-lg bg-cyan-500/20 text-cyan-300 hover:bg-cyan-500/30 text-xs font-bold">🔊</button>
+                                                <button onclick="app.removeFromBank('${w.id}')" class="p-2 rounded-lg bg-rose-500/15 text-rose-300 hover:bg-rose-500/30 text-xs">🗑️</button>
+                                            </div>
+                                        </div>
+                                        <div class="bg-palace-950/70 p-3 rounded-xl border border-amber-500/20 text-xs space-y-1">
+                                            <div class="text-amber-300 font-bold">🔑 الرابط: ${w.keyword}</div>
+                                            <p class="text-slate-300 leading-relaxed">${w.scene}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `}
+                </div>
+                `;
+            },
+
+            playFromSavedBank() {
+                if (this.state.savedWords.length < 5) return;
+                this.state.roundWords = [...this.state.savedWords].sort(() => Math.random() - 0.5).slice(0, 5);
+                this.state.players[0].score = 0;
+                this.state.players[1].score = 0;
+                this.startStage1Encoding();
+            },
+
+            /**
+             * ========================================================================
+             * AI CUSTOM GENERATOR MODAL HANDLERS
+             * ========================================================================
+             */
+            openCustomGeneratorModal() {
+                const modal = document.getElementById('ai-modal');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                document.getElementById('ai-single-result').classList.add('hidden');
+            },
+
+            closeCustomGeneratorModal() {
+                const modal = document.getElementById('ai-modal');
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            },
+
+            switchAiModalTab(tab) {
+                const btnWord = document.getElementById('tab-single-word');
+                const btnTopic = document.getElementById('tab-topic-pack');
+                const boxWord = document.getElementById('ai-input-word-box');
+                const boxTopic = document.getElementById('ai-input-topic-box');
+
+                if (tab === 'word') {
+                    btnWord.className = 'py-2 rounded-xl text-sm font-bold bg-purple-600 text-white transition';
+                    btnTopic.className = 'py-2 rounded-xl text-sm font-bold text-slate-400 hover:text-white transition';
+                    boxWord.classList.remove('hidden');
+                    boxTopic.classList.add('hidden');
+                } else {
+                    btnTopic.className = 'py-2 rounded-xl text-sm font-bold bg-cyan-600 text-white transition';
+                    btnWord.className = 'py-2 rounded-xl text-sm font-bold text-slate-400 hover:text-white transition';
+                    boxTopic.classList.remove('hidden');
+                    boxWord.classList.add('hidden');
+                }
+            },
+
+            async generateSingleCustomWord() {
+                const input = document.getElementById('custom-word-input');
+                const word = input.value.trim();
+                if (!word) {
+                    this.showToast('يرجى كتابة كلمة إنجليزية أولاً!', 'warning');
+                    return;
+                }
+
+                const btn = document.getElementById('btn-generate-single');
+                const resultBox = document.getElementById('ai-single-result');
+                btn.disabled = true;
+                btn.innerHTML = '⏳ جاري ابتكار الرابط الصوتي والمشهد الذهني...';
+
+                try {
+                    const card = await GeminiEngine.generateSingleWord(word);
+                    this.saveToBank(card, true);
+                    SoundEngine.playSuccess();
+                    SoundEngine.speak(card.word, false);
+
+                    resultBox.classList.remove('hidden');
+                    resultBox.innerHTML = `
+                        <div class="bg-palace-950 border-2 border-amber-400/50 rounded-2xl p-4 space-y-2 animate-pop">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-2xl">${card.icon}</span>
+                                    <span class="font-en font-black text-xl text-white">${card.word}</span>
+                                    <span class="text-xs text-emerald-300 font-bold">(${card.meaning})</span>
+                                </div>
+                                <button onclick="SoundEngine.speak('${card.word.replace(/'/g, "\\'")}', false)" class="px-2.5 py-1 rounded-lg bg-cyan-600 text-white text-xs font-bold">🔊</button>
+                            </div>
+                            <div class="text-xs text-amber-300 font-bold">🔑 الرابط الصوتي: ${card.keyword}</div>
+                            <p class="text-xs text-slate-200 leading-relaxed">${card.scene}</p>
+                            <div class="text-[11px] text-emerald-400 font-bold pt-1">✅ تم حفظها تلقائياً في بنك الذاكرة!</div>
+                        </div>
+                    `;
+                } catch (e) {
+                    this.showToast('حدث خطأ أثناء الاتصال بالذكاء الاصطناعي. حاول مرة أخرى.', 'error');
+                } finally {
+                    btn.disabled = false;
+                    btn.innerHTML = 'ابتكر رابط الذاكرة الخارق الآن ⚡';
+                }
+            },
+
+            async generateCustomTopicRound() {
+                const input = document.getElementById('custom-topic-input');
+                const topic = input.value.trim();
+                if (!topic) {
+                    this.showToast('اكتب اسم المجال أو الموضوع أولاً!', 'warning');
+                    return;
+                }
+                this.closeCustomGeneratorModal();
+                await this.startRound(topic);
+            }
+        };
+
+        // Boot application on load
+        window.addEventListener('DOMContentLoaded', () => app.init());
+    </script>
+</body>
+</html>
